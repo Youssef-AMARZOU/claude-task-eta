@@ -2,6 +2,10 @@
 
 Versions are those of the command. The plugin's own version is in brackets.
 
+## Unreleased
+
+- The README has a prompt that lets Claude install the plugin, and says that Git is needed.
+
 ## 0.8.2 (plugin 0.5.2)
 
 - uv is followed even when its messages are hidden or arrive late: package, size unpacked and number of

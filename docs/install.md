@@ -1,6 +1,7 @@
 # Other ways to install
 
 The [README](../README.md) shows the usual way. The plugin holds everything it needs, except Python.
+Installing it from GitHub also takes Git.
 
 ## In a terminal session
 

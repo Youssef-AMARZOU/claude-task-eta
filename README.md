@@ -20,7 +20,22 @@ app, for local and cloud sessions, and in the terminal.
 
 ## Install
 
-You need [Python 3.9 or later](https://www.python.org/downloads/).
+You need [Python 3.9 or later](https://www.python.org/downloads/) and [Git](https://git-scm.com/downloads).
+
+**The easy way: ask Claude.** Paste this into a local conversation in Claude Code, on the computer where
+you want the plugin:
+
+```text
+Install the Claude Code plugin "task-eta-strip" from the public GitHub repository Youssef-AMARZOU/claude-task-eta. It shows the progress of pip and npm installs above the prompt.
+
+1. Check that Git and Python 3.9 or later are installed (for Python, try python3, python and py). If one is missing, stop and give me its download link: https://git-scm.com/downloads or https://www.python.org/downloads/
+2. Run: claude plugin install task-eta-strip --marketplace Youssef-AMARZOU/claude-task-eta
+   If the claude command is not found, use the program whose full path is in the CLAUDE_CODE_EXECPATH environment variable instead.
+3. Run "plugin list" the same way and check that task-eta-strip is enabled.
+4. Tell me the installed version and any warning, or the exact error. Then remind me to open a new conversation to use it.
+
+Do not change anything else on my computer.
+```
 
 **In the Claude desktop app**
 
@@ -41,6 +56,10 @@ Create a Python virtual environment in a temporary folder and install torch in i
 ```
 
 The strip opens above the prompt. There is nothing to configure.
+
+**About the warning.** Claude Code says that the plugin "may approve or rewrite every tool call". It says
+so because the plugin notices when Bash and PowerShell commands start and end. It does not approve, block
+or change them: see the `tool.call` hook in [register.tsx](plugin/hooks/register.tsx).
 
 **Nothing shows?** Send a second message, since the plugin may load only then. Then check that Python
 opens from a terminal, and that Claude Code is up to date: it must support mods (built with 2.1.358).
