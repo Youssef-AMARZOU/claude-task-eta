@@ -1,0 +1,23 @@
+name: Tests on macOS
+
+# Started by hand, from the Actions tab: Mac machines are often slow to come, and macOS is not supported yet.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: pip install -e ".[dev]"
+      - run: pytest
