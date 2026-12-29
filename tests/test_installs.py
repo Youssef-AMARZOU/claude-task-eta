@@ -16,6 +16,7 @@ def places(monkeypatch, tmp_path):
     monkeypatch.setattr(installs, "temp_dirs", lambda: [tmp_path / "temp"])
     monkeypatch.setattr(installs, "npm_logs", lambda: list((tmp_path / "npm").glob("*.log")))
     monkeypatch.setattr(installs, "_claimed", {})
+    monkeypatch.setattr(installs, "uv_caches", lambda: [tmp_path / "uv"])
 
 
 def on_disk(tmp_path, mega, name=TORCH):
@@ -134,3 +135,43 @@ def test_how_an_installer_is_called(command):
 def test_a_long_command_is_read_at_once():
     began = time.perf_counter()
     assert installs.tool_of("uv " + "-a b " * 20000) == "" and time.perf_counter() - began < 1
+
+
+def unpack(folder, mega, *names):
+    for name in names:
+        (folder / name).mkdir(parents=True, exist_ok=True)
+    with open(folder / names[0] / "lib.bin", "wb") as f:
+        f.truncate(int(mega * 1e6))
+
+
+def test_uv_that_says_nothing(make_log, add, tmp_path):
+    log, now, cache = make_log(text=""), time.time(), tmp_path / "uv"
+    unpack(cache / ".tmpAAA", 200, "torch", "functorch")
+    unpack(cache / ".tmpBBB", 10, "scipy")
+    unpack(cache / ".tmpCCC", 1, "python")  # uv's own scripts
+    assert look(Monitor(session="s1"), now) == (None, None, None)  # it could be anyone's
+    m = Monitor(session="s1", expect="uv")
+    assert look(m, now) == (None, "Downloading torch", ["210.0\u00a0MB unpacked"])
+    (cache / "archive-v0").mkdir()
+    (cache / ".tmpBBB" / "scipy-1.18.1.dist-info").mkdir()
+    (cache / ".tmpBBB").rename(cache / "archive-v0" / "x1")
+    unpack(cache / ".tmpAAA", 300, "torch")
+    assert look(m, now + 2) == (None, "Downloading torch", ["310.0\u00a0MB unpacked", "1 downloaded"])
+    assert m.busy(now + 2)
+    (cache / ".tmpAAA" / "torch-2.16.0.dist-info").mkdir()
+    (cache / ".tmpAAA").rename(cache / "archive-v0" / "x2")
+    look(m, now + 4)
+    s = strip(m.poll(now + 6), "en")["install"]
+    assert s["phase"] == "Installing 2 packages"
+    assert sorted(f["name"] for f in s["files"]) == ["scipy 1.18.1", "torch 2.16.0"]
+    add(log, "Resolved 2 packages in 9ms\nDownloading torch (100.0MiB)\nDownloading scipy (100.0MiB)\n Downloaded scipy\n")
+    assert look(m, now + 8)[0] == 50  # its messages take over when they come
+    add(log, "[exited with code 0]\n")
+    assert look(m, now + 9)[1] is None and not m.busy(now + 9)
+
+
+def test_uv_leaves_older_packages_out(make_log, tmp_path):
+    later = time.time() + 3600
+    make_log(text="", age=-3600)
+    unpack(tmp_path / "uv" / ".tmpOLD", 5, "numpy")
+    assert look(Monitor(session="s1", expect="uv"), later) == (None, None, None)

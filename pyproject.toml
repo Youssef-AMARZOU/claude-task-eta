@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "claude-task-eta"
-version = "0.8.1"
+version = "0.8.2"
 description = "Live download and install progress for Claude Code tasks, above the prompt"
 readme = "README.md"
 requires-python = ">=3.9"

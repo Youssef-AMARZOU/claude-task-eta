@@ -2,6 +2,11 @@
 
 Versions are those of the command. The plugin's own version is in brackets.
 
+## 0.8.2 (plugin 0.5.2)
+
+- uv is followed even when its messages are hidden or arrive late: package, size unpacked and number of
+  finished downloads, read from its cache folder.
+
 ## 0.8.1 (plugin 0.5.1)
 
 - pip, npm and uv are recognized when called as `uv.exe`, by their full path, or with options first.

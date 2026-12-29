@@ -172,11 +172,11 @@ def view(snap: dict, lang: str) -> dict:
 _INSTALL = {
     "en": {"find": "Looking for packages", "found": "{n} found", "download": "Downloading {name}",
            "downloads": "Downloading {n} package{s}", "build": "Building {name}", "install": "Installing {n} package{s}",
-           "installing": "Installing", "left": "{t} left", "got": "{n} downloaded", "units": ("kB", "MB", "GB")},
+           "installing": "Installing", "left": "{t} left", "got": "{n} downloaded", "unpacked": "{w} unpacked", "units": ("kB", "MB", "GB")},
     "fr": {"find": "Recherche des paquets", "found": "{n} trouvé{s}", "download": "Téléchargement de {name}",
            "downloads": "Téléchargement de {n} paquet{s}", "build": "Compilation de {name}",
            "install": "Installation de {n} paquet{s}", "installing": "Installation", "left": "reste {t}",
-           "got": "{n} téléchargé{s}", "units": ("ko", "Mo", "Go")},
+           "got": "{n} téléchargé{s}", "unpacked": "{w} décompressés", "units": ("ko", "Mo", "Go")},
 }
 
 
@@ -195,7 +195,7 @@ def install_text(task: dict, lang: str) -> dict:
     t, got = _INSTALL[lang], task["install"]
     phase, facts = got["phase"], []
     if phase == "download":
-        one = got["tool"] == "pip" and got["current"]
+        one = (got["tool"] == "pip" or got["unpacked"]) and got["current"]
         title = t["download"].format(name=got["current"]) if one else t["downloads"].format(n=got["wanted"], s="s" if (got["wanted"] or 0) > 1 else "")
         if one and task["done"] is not None:
             total = task["total"]
@@ -205,6 +205,8 @@ def install_text(task: dict, lang: str) -> dict:
             if task["eta"] is not None:
                 eta = task["eta"]
                 facts.append(t["left"].format(t=f"{max(1, round(eta))} s" if eta < 60 else remaining(eta)))
+        if got["unpacked"]:
+            facts.append(t["unpacked"].format(w=weight(got["unpacked"], lang)))
     elif phase == "build":
         title = t["build"].format(name=got["building"])
     elif phase == "install":

@@ -30,14 +30,14 @@ function world(on: any, { lines = [VIEW, ENDED] as unknown[], background = true,
   const clock = mock.clock(on)
   const seen = { spawns: [] as (readonly string[])[], runs: [] as Run[], opened: 0, beat: 0 }
   let wake = () => {}
-  let end = () => {}
-  const done = new Promise<void>(go => { end = go }) // a held command runs until end()
+  let release = () => {}
+  const end = () => release() // a held command runs until end()
   /** Lets the CLI print its next line. */
   const tick = async () => { seen.beat += 1; wake(); await clock.settle() }
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
   on('ui.open', () => { seen.opened += 1; return { value: { isPlaced: true } } })
   on('process.hookEnv', () => ({ value: { CLAUDE_CODE_SESSION_ID: 's1' } }))
-  on('tool.call', async () => { if (held) await done; return ({ result: { stdout: 'ok', stderr: '', interrupted: false, ...(background ? { backgroundTaskId: 'b1', backgroundOutputPath: LOG } : {}) } }) })
+  on('tool.call', async () => { if (held) await new Promise<void>(go => { release = go }); return ({ result: { stdout: 'ok', stderr: '', interrupted: false, ...(background ? { backgroundTaskId: 'b1', backgroundOutputPath: LOG } : {}) } }) })
   on('process.spawn', async function* (_: any, e: any) {
     seen.spawns.push(e.argv)
     if (spawnFails) throw new Error('ENOENT')
@@ -293,5 +293,24 @@ test('a view stored by another version is declined', async ($, on) => {
   on('state.get', (_: any, e: any, next: any) => e.key === 'view' ? { value: { value: { shape: 'view-0', value: { pct: 'old' } }, version: 1 } } : next(e))
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect((await ui.find({ type: 'Text' }))?.text).toBe('No background task.')
+  await ui.unmount()
+})
+
+test('two installs in a row both show, whichever comes first', async ($, on) => {
+  const idle = { ...NOTHING, busy: false, live: [] }
+  const { clock, end } = world(on, { background: false, held: true, lines: [idle] })
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  for (const [tool, command] of [
+    ['PowerShell', 'pip install --help; Start-Sleep -Seconds 20'], ['PowerShell', 'uv pip install --help; Start-Sleep -Seconds 20'],
+    ['Bash', 'uv pip install --help; sleep 20'], ['Bash', 'pip install --help; sleep 20'],
+  ]) {
+    const ran = $.tool.call({ tool, command, description: `Run ${command}` } as any)
+    await clock.advance(8000)
+    expect(await text(ui)).toContain(`Run ${command}`)
+    end()
+    await ran
+    await clock.settle()
+    expect(await ui.find({ key: 'hide' })).toBeUndefined()
+  }
   await ui.unmount()
 })

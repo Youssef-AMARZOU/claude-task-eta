@@ -1,5 +1,5 @@
 """What an install is doing: pip and uv say it in their output, pip's downloads
-grow on disk, npm keeps a debug log. Read-only, and nothing is guessed."""
+grow on disk, npm keeps a debug log, uv unpacks into its cache. Read-only, and nothing is guessed."""
 from __future__ import annotations
 
 import calendar
@@ -67,6 +67,33 @@ def npm_logs() -> List[Path]:
     return [p for place in places if place for p in (Path(place) / "_logs").glob("*-debug-0.log")]
 
 
+def uv_caches() -> List[Path]:
+    """uv's cache, and the short-lived ones that --no-cache makes in the temp folder."""
+    home, local = os.path.expanduser("~"), os.environ.get("LOCALAPPDATA")
+    places = [os.environ.get("UV_CACHE_DIR"), os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(home, ".cache"), "uv"),
+              os.path.join(local, "uv", "cache") if local else None]
+    found = [Path(p) for p in places if p]
+    for folder in temp_dirs():
+        found += [p for p in folder.glob(".tmp*") if (p / "CACHEDIR.TAG").exists()]
+    return list(dict.fromkeys(found))
+
+
+def _weigh(folder: str) -> int:
+    """Bytes in a folder. Not from the listing: Windows only updates that once a file is closed."""
+    total = 0
+    for place, _, names in os.walk(folder):
+        for name in names:
+            with contextlib.suppress(OSError):
+                total += os.stat(os.path.join(place, name)).st_size
+    return total
+
+
+def _package(folder: Path) -> str:
+    """The name in "torch-2.16.0.dist-info", which each unpacked package holds."""
+    name = next((p.name for p in folder.glob("*.dist-info")), "")
+    return name[: -len(".dist-info")].replace("-", " ") if name else ""
+
+
 class Install:
     """`feed` takes output lines, `look` checks the disk, `progress` sums up."""
 
@@ -85,6 +112,9 @@ class Install:
         self.offset, self.rest = 0, b""
         self.wanted: Dict[str, None] = {}
         self.got: Dict[str, None] = {}
+        self.guessed = False  # uv, followed on disk
+        self.seen: Dict[str, tuple] = {}
+        self.next_scan, self.quiet = 0.0, 0
 
     # --- output ---
     def feed(self, line: str) -> None:
@@ -123,6 +153,8 @@ class Install:
             self._phase("uv", {"Resolved": "download"}.get(m[1], "install"))
         elif _UV_FILE.match(line):
             m = _UV_FILE.match(line)
+            if self.guessed:  # its messages came after all: they say more
+                self.files, self.current, self.guessed = {}, "", False
             self._phase("uv", "download")
             self.files[m[1]] = {"size": size(m[2]), "done": 0.0, "over": False}
         elif _UV_DONE.match(line) and self.tool == "uv":
@@ -150,6 +182,8 @@ class Install:
                 self._measure()
             elif self.expect == "pip" and (silent or self.current):
                 self._guess_pip(now)
+            elif self.expect == "uv" and (self.guessed or not self.files and self.tool in ("", "uv")):
+                self._guess_uv(now)
             if self.tool in ("", "npm"):
                 self._read_npm(now)
         return before != (self.phase, self.current, sum(f["done"] for f in self.files.values()), len(self.got), len(self.found))
@@ -185,6 +219,40 @@ class Install:
             self._phase("pip", "download")
             self.current = newest[1]
             self.files[self.current] = {"size": None, "done": float(newest[2]), "over": False}
+
+    def _guess_uv(self, now: float) -> None:
+        """Its messages are hidden or late. uv unpacks each package in a ".tmp" folder of its
+        cache while it downloads, then moves it to "archive-v0"."""
+        if now < self.next_scan:
+            return
+        began, going = time.perf_counter(), []
+        for cache in uv_caches():
+            for path in cache.glob(".tmp*"):
+                with contextlib.suppress(OSError):
+                    if path.is_dir() and os.stat(path).st_ctime >= self.born - 2:
+                        parts = [(_weigh(str(p)), p.name) for p in path.iterdir()
+                                 if p.is_dir() and p.name != "python"]  # uv's own scripts
+                        if parts:
+                            going.append((sum(w for w, _ in parts), _package(path) or max(parts)[1]))
+            for path in cache.glob("archive-v0/*"):
+                with contextlib.suppress(OSError):
+                    if str(path) not in self.seen and os.stat(path).st_ctime >= self.born - 2:
+                        name = _package(path)
+                        if name:
+                            self.seen[str(path)] = name, _weigh(str(path))
+        self.next_scan = now + max(0.9, 5 * (time.perf_counter() - began))  # never a load on a slow disk
+        if not going and not self.seen:
+            return
+        self.guessed = True
+        self.files = {name: {"size": None, "done": float(done), "over": True} for name, done in self.seen.values()}
+        for done, name in sorted(going):
+            item = self.files.setdefault(name, {"size": None, "done": 0.0, "over": False})
+            if not item["over"]:
+                item["done"] += done  # several packages can share one folder name, such as "nvidia"
+        self.current = max(going)[1] if going else ""
+        self.count = len(self.seen)
+        self.quiet = 0 if going else self.quiet + 1
+        self._phase("uv", "install" if self.quiet > 1 else "download")
 
     def _read_npm(self, now: float) -> None:
         if not self.npm:
@@ -242,6 +310,8 @@ class Install:
             return None
         if self.tool == "npm":
             return Progress("npm", len(self._done()), len(self.wanted), None, "it", "npm")
+        if self.guessed:
+            return None  # how much is left is unknown, and unpacked sizes are not download sizes
         if self.tool == "uv":
             total = sum(f["size"] or 0 for f in self.files.values())
             done = sum(f["done"] or 0 for f in self.files.values())
@@ -259,7 +329,8 @@ class Install:
             "tool": self.tool, "phase": self.phase, "found": len(self.found) or self.count, "count": self.count,
             "building": self.building, "current": pretty(self.current) if self.current else "",
             "files": files[-30:], "over": len(self._done()) if self.tool == "npm" else len(over),
-            "bytes": sum(f["done"] or 0 for f in files), "wanted": len(self.wanted) or len(files),
+            "bytes": 0 if self.guessed else sum(f["done"] or 0 for f in files),
+            "unpacked": sum(f["done"] for f in files) if self.guessed else 0, "wanted": len(self.wanted) or len(files),
         }
 
 

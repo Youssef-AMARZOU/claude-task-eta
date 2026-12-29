@@ -13,7 +13,7 @@ uses:
 The only program it starts is its own copy of `claude-task-eta`, with Python, and only while a background task runs. It makes
 no network call and does not read or write files itself.
 
-- To follow installs, it also reads the size of files in `pip-unpack-*` temp folders and npm's debug
+- To follow installs, it also reads the size of files in `pip-unpack-*` temp folders and in uv's cache, and npm's debug
   logs (`_logs` in npm's cache). It opens neither the downloaded files nor npm's configuration.
 - Claude's logs are only ever opened for reading, and Claude Code itself is not modified.
 - The only files written are the API token and lock described in [API server](api.md), the output of `run`, and small state files in `/tmp/claude-task-eta-{uid}`

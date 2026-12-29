@@ -1,6 +1,6 @@
 {
   "name": "task-eta-strip",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Live progress and time left of Claude Code commands and background tasks, above the prompt",
   "author": { "name": "claude-task-eta contributors" },
   "license": "MIT",

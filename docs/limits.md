@@ -15,6 +15,7 @@
   install or Claude announced steps.
 - pip: the percentage and time left are those of the file being downloaded, since pip does not say
   what comes next. If its output is hidden (`-q`, `| tail`), only the size received and the speed are known.
+- uv with its output hidden: only the size unpacked and the number of finished downloads are known.
 - npm: the percentage counts packages, not bytes. uv says when a file is over, not how far it is.
 - Without the plugin's streaming process, it falls back to one read-only call every 2 seconds.
 - Not yet checked on Windows: `run`, above all Ctrl+C and stopping the programs a command
