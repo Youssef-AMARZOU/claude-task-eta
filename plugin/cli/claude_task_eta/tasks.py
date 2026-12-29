@@ -30,7 +30,7 @@ def project_name(folder: str) -> str:
     """The last folder's name; empty for places that are not a project."""
     path = os.path.abspath(folder)
     name = re.split(r"[\\/]", path.rstrip("\\/"))[-1]
-    same = os.path.normcase(path) == os.path.normcase(os.path.expanduser("~"))
+    same = os.path.normcase(path) == os.path.normcase(os.path.abspath(os.path.expanduser("~")))
     return "" if same or name.lower() in _PLACES | {"system32", "windows", ""} else name[:60]
 
 

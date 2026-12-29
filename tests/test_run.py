@@ -374,7 +374,8 @@ def test_links_are_never_followed(tmp_path):
     assert secret.read_text() == aria(66) + "\n"
     old = time.time() - 9999
     (runs.runs_dir() / "s2.output").symlink_to(secret)
-    os.utime(runs.runs_dir() / "s2.output", (old, old), follow_symlinks=False)
+    if os.utime in os.supports_follow_symlinks:  # not on Windows
+        os.utime(runs.runs_dir() / "s2.output", (old, old), follow_symlinks=False)
     runs.prune(0)
     assert secret.exists()
 
