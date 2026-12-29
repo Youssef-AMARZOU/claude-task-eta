@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "claude-task-eta"
+version = "0.8.0"
+description = "Live download and install progress for Claude Code tasks, above the prompt"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["rich>=13"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+claude-task-eta = "claude_task_eta.cli:main"
+claude-task-eta-hook = "claude_task_eta.hook:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["plugin/cli/claude_task_eta"]
+
+[tool.pytest.ini_options]
+pythonpath = ["plugin/cli"]
+testpaths = ["tests"]

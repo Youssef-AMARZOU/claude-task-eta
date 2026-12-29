@@ -1,0 +1,61 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.101
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'a.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf60.16.101
+  Duration: 00:01:00.00, start: 0.000000, bitrate: 80 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High 4:4:4 Predictive) (avc1 /), yuv444p(progressive), 1280x720 [SAR 1:1 DAR 16:9], 78 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      vendor_id       : [0][0][0][0]
+      encoder         : Lavc60.31.102 libx264
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> h264 (libx264))
+[libx264 @] using SAR=1/1
+[libx264 @] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2 AVX512
+[libx264 @] profile High 4:4:4 Predictive, level 3.1, 4:4:4, 8-bit
+[libx264 @] 264 - core 164 r3108 31e19f9 - H.264/MPEG-4 AVC codec - Copyleft 2003-2023 - http://www.videolan.org/x264.html - options: cabac=1 ref=5 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=8 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=2 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=4 threads=6 lookahead_threads=1 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=3 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=25 scenecut=40 intra_refresh=0 rc_lookahead=50 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'b.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf60.16.101
+  Stream #0:0(und): Video: h264 (avc1 /), yuv444p(progressive), 1280x720 [SAR 1:1 DAR 16:9], q=2-31, 25 fps, 12800 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      vendor_id       : [0][0][0][0]
+      encoder         : Lavc60.31.102 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=    0 fps=0.0 q=0.0 size=       0kB time=N/A bitrate=N/A speed=N/A    frame=   11 fps=0.0 q=28.0 size=       0kB time=00:00:00.36 bitrate=   1.1kbits/s speed=0.709x    frame=   78 fps= 77 q=28.0 size=       0kB time=00:00:03.04 bitrate=   0.1kbits/s speed=3.01x    frame=  148 fps= 98 q=28.0 size=       0kB time=00:00:05.84 bitrate=   0.1kbits/s speed=3.86x    frame=  219 fps=109 q=28.0 size=       0kB time=00:00:08.68 bitrate=   0.0kbits/s speed=4.31x    frame=  275 fps=109 q=28.0 size=       0kB time=00:00:10.92 bitrate=   0.0kbits/s speed=4.34x    frame=  352 fps=117 q=28.0 size=       0kB time=00:00:14.00 bitrate=   0.0kbits/s speed=4.64x    frame=  427 fps=121 q=28.0 size=       0kB time=00:00:17.00 bitrate=   0.0kbits/s speed=4.83x    frame=  496 fps=121 q=28.0 size=       0kB time=00:00:19.76 bitrate=   0.0kbits/s speed=4.81x    frame=  570 fps=124 q=28.0 size=       0kB time=00:00:22.72 bitrate=   0.0kbits/s speed=4.92x    frame=  643 fps=126 q=28.0 size=       0kB time=00:00:25.64 bitrate=   0.0kbits/s speed=5.01x    frame=  724 fps=129 q=28.0 size=     256kB time=00:00:28.88 bitrate=  72.6kbits/s speed=5.14x    frame=  787 fps=129 q=28.0 size=     256kB time=00:00:31.40 bitrate=  66.8kbits/s speed=5.13x    frame=  866 fps=131 q=28.0 size=     256kB time=00:00:34.52 bitrate=  60.8kbits/s speed=5.21x    frame=  942 fps=132 q=28.0 size=     256kB time=00:00:37.60 bitrate=  55.8kbits/s speed=5.28x    frame= 1001 fps=131 q=28.0 size=     256kB time=00:00:39.96 bitrate=  52.5kbits/s speed=5.24x    frame= 1080 fps=133 q=28.0 size=     256kB time=00:00:43.12 bitrate=  48.6kbits/s speed= 5.3x    frame= 1151 fps=133 q=28.0 size=     256kB time=00:00:45.96 bitrate=  45.6kbits/s speed=5.32x    frame= 1231 fps=135 q=28.0 size=     256kB time=00:00:49.16 bitrate=  42.7kbits/s speed=5.38x    frame= 1292 fps=134 q=28.0 size=     256kB time=00:00:51.56 bitrate=  40.7kbits/s speed=5.35x    frame= 1360 fps=134 q=28.0 size=     512kB time=00:00:54.32 bitrate=  77.2kbits/s speed=5.35x    frame= 1432 fps=135 q=28.0 size=     512kB time=00:00:57.20 bitrate=  73.3kbits/s speed=5.37x    [out#0/mp4 @] video:579kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 3.178592%
+frame= 1500 fps=137 q=-1.0 Lsize=     598kB time=00:00:59.88 bitrate=  81.8kbits/s speed=5.47x    
+[libx264 @] frame I:6     Avg QP:10.16  size:  8476
+[libx264 @] frame P:378   Avg QP:13.96  size:   945
+[libx264 @] frame B:1116  Avg QP:13.11  size:   165
+[libx264 @] consecutive B-frames:  0.8%  0.0%  0.0% 99.2%
+[libx264 @] mb I  I16..4: 55.8% 39.4%  4.8%
+[libx264 @] mb P  I16..4:  2.5%  0.8%  0.2%  P16..4:  4.7%  0.6%  0.0%  0.0%  0.0%    skip:91.1%
+[libx264 @] mb B  I16..4:  0.0%  0.1%  0.0%  B16..8:  2.2%  0.0%  0.0%  direct: 0.0%  skip:97.6%  L0:41.3% L1:57.7% BI: 1.0%
+[libx264 @] 8x8 transform intra:30.6% inter:76.4%
+[libx264 @] direct mvs  spatial:99.6% temporal:0.4%
+[libx264 @] coded y,u,v intra: 3.5% 3.0% 3.1% inter: 0.0% 0.0% 0.0%
+[libx264 @] i16 v,h,dc,p: 68% 27%  1%  4%
+[libx264 @] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 57% 10% 33%  0%  0%  0%  0%  0%  0%
+[libx264 @] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 18% 50% 25%  1%  0%  1%  0%  1%  4%
+[libx264 @] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @] ref P L0: 66.2%  1.4% 19.0%  9.9%  3.5%
+[libx264 @] ref B L0: 78.7% 18.3%  2.6%  0.5%
+[libx264 @] ref B L1: 96.0%  4.0%
+[libx264 @] kb/s:79.01

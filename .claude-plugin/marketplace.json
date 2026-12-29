@@ -1,0 +1,6 @@
+{
+  "name": "claude-task-eta",
+  "description": "Live progress and time left for Claude Code background tasks",
+  "owner": { "name": "claude-task-eta contributors" },
+  "plugins": [{ "name": "task-eta-strip", "source": "./plugin" }]
+}

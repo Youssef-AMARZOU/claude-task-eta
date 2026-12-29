@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>claude-task-eta</title>
+<style>
+:root {
+  --ink: #e6edf7; --muted: #a3b1c6; --track: #475569;
+  --cyan: #22d3ee; --indigo: #6366f1; --green: #34d399; --amber: #fbbf24; --rose: #fb7185;
+  --tone: var(--cyan);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  font: 16px/1.5 "Segoe UI Variable Text", "Segoe UI", -apple-system, "Noto Sans", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(60rem 36rem at 15% -5%, #155e7566, transparent 70%),
+    radial-gradient(54rem 40rem at 95% 105%, #4338ca70, transparent 70%), #0f1a30;
+}
+#hud {
+  width: min(680px, 100%); padding: 32px; border-radius: 28px;
+  background: #1c2a4699; border: 1px solid #ffffff1f;
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+}
+#hud[data-tone=warn] { --tone: var(--amber); }
+#hud[data-tone=done] { --tone: var(--green); }
+#hud[data-tone=fail] { --tone: var(--rose); }
+#hud:is([data-tone=idle], [data-tone=stopped]) { --tone: var(--muted); }
+#title { margin: 0; font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+#badge {
+  display: inline-block; margin: 28px 0 0; padding: 4px 12px; border-radius: 999px;
+  color: var(--amber); background: #fbbf2424; border: 1px solid #fbbf2466; font-size: .9rem; font-weight: 600;
+}
+#badge + #headline { margin-top: 12px; }
+#badge[hidden] + #headline { margin-top: 32px; }
+#steps { list-style: none; display: flex; margin: 24px 0 0; padding: 0; }
+#steps li { flex: 1; min-width: 0; font-size: .875rem; color: var(--muted); padding-right: 8px; overflow-wrap: anywhere; }
+#steps li::before {
+  content: ""; display: block; height: 4px; border-radius: 2px; margin-bottom: 8px; background: var(--track);
+}
+#steps li.past::before { background: var(--green); }
+#steps li.bad::before { background: var(--rose); }
+#steps li.now { color: var(--ink); font-weight: 600; }
+#steps li.now::before { background: var(--tone); }
+#headline {
+  margin: 32px 0 0; font: 600 clamp(1.9rem, 7vw, 3.1rem)/1.1 "Segoe UI Variable Display", "Segoe UI", -apple-system, sans-serif;
+  letter-spacing: -.02em; text-wrap: balance; font-variant-numeric: tabular-nums;
+}
+[data-tone=warn] #headline, [data-tone=done] #headline, [data-tone=fail] #headline { color: var(--tone); }
+#note { margin: 8px 0 0; color: var(--muted); min-height: 1.5em; }
+#meter { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
+#track { flex: 1; height: 14px; border-radius: 7px; background: #47556966; overflow: hidden; }
+#fill {
+  height: 100%; width: 0; border-radius: 7px; background: var(--tone); transition: width .9s linear;
+}
+[data-tone=run] #fill, [data-tone=dip] #fill { background: linear-gradient(90deg, var(--cyan), var(--indigo)); }
+#pct { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; }
+#figures { display: flex; flex-wrap: wrap; gap: 4px 32px; margin: 16px 0 0; }
+#figures div { display: flex; gap: 8px; }
+#figures dt { color: var(--muted); }
+#figures dd { margin: 0; font-variant-numeric: tabular-nums; }
+#spark { display: block; width: 100%; height: 56px; margin-top: 24px; }
+#spark path { vector-effect: non-scaling-stroke; }
+#line { fill: none; stroke: var(--tone); stroke-width: 2; stroke-linejoin: round; }
+#area { fill: var(--tone); opacity: .14; }
+#others { margin-top: 24px; }
+#others p { margin: 0 0 4px; color: var(--muted); }
+#others ul { list-style: none; margin: 0; padding: 0; }
+#others li { display: flex; justify-content: space-between; gap: 16px; }
+#others li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+button {
+  font: inherit; font-size: .9rem; color: var(--ink); background: #ffffff14; cursor: pointer;
+  border: 1px solid #ffffff2e; border-radius: 10px; padding: 8px 14px;
+}
+button:hover { background: #ffffff24; }
+button:disabled { color: var(--muted); cursor: default; background: none; }
+button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+/* Mini view: what is it, how long, how far. */
+.mini #hud { width: min(360px, 100%); padding: 16px 20px; border-radius: 20px; }
+.mini #headline, .mini #badge + #headline { font-size: 1.35rem; margin-top: 4px; }
+.mini #badge { margin-top: 6px; padding: 1px 10px; font-size: .8rem; }
+.mini #title { font-size: .85rem; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini #meter { margin-top: 10px; }
+.mini #track { height: 8px; }
+.mini :is(#steps, #note, #figures, #spark, #others, #notify) { display: none !important; }
+.mini #actions { margin-top: 12px; }
+.pip { padding: 0; display: block; }
+.pip #hud { width: 100%; min-height: 100vh; border: 0; border-radius: 0; }
+.pip #actions { display: none; }
+@media (max-width: 480px) { #steps li { font-size: .75rem; padding-right: 4px; overflow: hidden; text-overflow: ellipsis; } body { padding: 12px; } #hud { padding: 22px; border-radius: 22px; } }
+@media (prefers-reduced-motion: reduce) { #fill { transition: none; } }
+</style>
+</head>
+<body>
+<main id="hud" data-tone="idle">
+  <h1 id="title">claude-task-eta</h1>
+  <ol id="steps" hidden></ol>
+  <p id="badge" role="status" hidden></p>
+  <p id="headline" role="status"></p>
+  <p id="note"></p>
+  <div id="meter" hidden>
+    <div id="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="title"><div id="fill"></div></div>
+    <span id="pct"></span>
+  </div>
+  <dl id="figures"></dl>
+  <svg id="spark" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" hidden><path id="area"/><path id="line"/></svg>
+  <section id="others" hidden><p></p><ul></ul></section>
+  <div id="actions"><button id="mini"></button><button id="notify"></button></div>
+</main>
+<script nonce="__NONCE__">
+const T = __STRINGS__;
+const hud = document.getElementById("hud");
+// Looked up inside the card, which may live in the floating window.
+const $ = id => hud.querySelector("#" + id);
+const make = (tag, text, cls) => {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+};
+// Avoids rewriting unchanged text, which screen readers would announce again.
+const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+
+function draw(v) {
+  const { text, task, pipeline: pipe } = v, tone = text.tone;
+  hud.dataset.tone = tone;
+  put($("title"), text.title);
+  put($("headline"), text.headline);
+  put($("note"), text.note || "");
+  put($("badge"), text.badge);
+  $("badge").hidden = !text.badge;
+  const pct = task && task.pct;
+  const hasPct = pct !== null && pct !== undefined;
+  document.title = (hasPct && tone !== "done" ? Math.floor(pct) + "% " : "") + text.headline;
+
+  $("steps").hidden = !pipe;
+  $("steps").replaceChildren(...(pipe ? pipe.steps : []).map(step => {
+    const here = step.status === "running";
+    const cls = step.status === "failed" || (here && tone === "fail") ? "bad"
+      : step.status === "done" || (here && tone === "done") ? "past" : here ? "now" : "";
+    const li = make("li", step.label, cls);
+    if (here) li.setAttribute("aria-current", "step");
+    return li;
+  }));
+
+  $("meter").hidden = !hasPct;
+  if (hasPct) {
+    $("fill").style.width = pct + "%";
+    $("track").setAttribute("aria-valuenow", Math.floor(pct));
+    put($("pct"), Math.floor(pct) + "%");
+  }
+  $("figures").replaceChildren(...v.figures.map(([k, val]) => {
+    const row = document.createElement("div");
+    row.append(make("dt", k), make("dd", val));
+    return row;
+  }));
+
+  const s = task ? task.spark : [];
+  const showSpark = s.length > 2 && ["run", "dip", "warn"].includes(tone);
+  $("spark").toggleAttribute("hidden", !showSpark);
+  if (showSpark) {
+    const top = Math.max(...s) || 1;
+    const line = s.map((y, i) => `${i ? "L" : "M"}${(100 * i / (s.length - 1)).toFixed(2)} ${(38 - 35 * y / top).toFixed(2)}`).join("");
+    $("line").setAttribute("d", line);
+    $("area").setAttribute("d", line + "L100 40L0 40Z");
+    $("spark").setAttribute("aria-label", T.speed);
+  }
+
+  $("others").hidden = !v.others.length;
+  put($("others").querySelector("p"), T.also);
+  $("others").querySelector("ul").replaceChildren(...v.others.map(o => {
+    const li = document.createElement("li");
+    li.append(make("span", o.label || o.tool), make("span", o.pct === null ? "…" : Math.floor(o.pct) + "%"));
+    return li;
+  }));
+}
+
+let audio, armed = false, previous = null;
+function announce(v) {
+  const tone = v.text.tone;
+  const ended = ["run", "dip", "warn"].includes(previous) && ["done", "fail", "stopped"].includes(tone);
+  previous = tone;
+  if (!ended || !armed) return;
+  new Notification(v.text.headline, { body: v.text.title });
+  (tone === "done" ? [523, 659, 784] : [392, 330]).forEach((freq, i) => {
+    const osc = audio.createOscillator(), gain = audio.createGain(), at = audio.currentTime + i * .16;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(.12, at);
+    gain.gain.exponentialRampToValueAtTime(.001, at + .5);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(at); osc.stop(at + .5);
+  });
+}
+
+const notify = $("notify");
+notify.textContent = T.notify;
+notify.hidden = !("Notification" in window);
+notify.onclick = async () => {
+  audio = audio || new AudioContext();
+  armed = await Notification.requestPermission() === "granted";
+  notify.textContent = armed ? T.notify_on : T.notify_blocked;
+  notify.disabled = true;
+};
+
+const mini = $("mini");
+mini.textContent = T.mini;
+mini.onclick = async () => {
+  if (window.documentPictureInPicture) {
+    // A real always-on-top window (Chrome, Edge).
+    const pip = await documentPictureInPicture.requestWindow({ width: 360, height: 130 });
+    pip.document.head.append(document.querySelector("style").cloneNode(true));
+    pip.document.documentElement.lang = document.documentElement.lang;
+    pip.document.body.className = "mini pip";
+    pip.document.body.append(hud);
+    pip.addEventListener("pagehide", () => document.body.prepend(hud));
+    return;
+  }
+  mini.textContent = document.body.classList.toggle("mini") ? T.restore : T.mini;
+};
+
+const source = new EventSource("/events");
+source.onmessage = e => { const v = JSON.parse(e.data); draw(v); announce(v); };
+source.onerror = () => { hud.dataset.tone = "idle"; put($("headline"), T.offline); put($("note"), ""); };
+</script>
+</body>
+</html>

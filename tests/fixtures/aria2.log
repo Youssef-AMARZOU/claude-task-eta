@@ -1,0 +1,18 @@
+
+12/29 16:53:41 [[1;32mNOTICE[0m] Downloading 1 item(s)
+[#5e7b0d 16KiB/11MiB(0%) CN:1 DL:15KiB ETA:12m12s]
+[#5e7b0d 2.0MiB/11MiB(17%) CN:1 DL:1.0MiB ETA:9s]
+[#5e7b0d 4.0MiB/11MiB(35%) CN:1 DL:1.3MiB ETA:5s]
+[#5e7b0d 6.0MiB/11MiB(52%) CN:1 DL:1.5MiB ETA:3s]
+[#5e7b0d 8.0MiB/11MiB(70%) CN:1 DL:1.6MiB ETA:2s]
+[#5e7b0d 10MiB/11MiB(87%) CN:1 DL:1.6MiB]
+
+12/29 16:53:47 [[1;32mNOTICE[0m] Download complete: out/big.bin
+
+Download Results:
+gid   |stat|avg speed  |path/URI
+======+====+===========+=======================================================
+5e7b0d|OK  |   1.8MiB/s|out/big.bin
+
+Status Legend:
+(OK):download completed.

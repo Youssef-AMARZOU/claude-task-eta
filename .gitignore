@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+dist/
+token.json
+serve-token
+.venv/
+.pytest_cache/
+plugin/.claude-plugin/types/
+plugin/tsconfig.json
+uv.lock
+*.plugin
