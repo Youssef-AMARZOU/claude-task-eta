@@ -64,10 +64,12 @@ function nameOf(e: object): string {
   return /^[\w.\/\\-]+$/.test(program) ? (program.split(/[\\/]/).pop() ?? '').slice(0, 40) || 'Command' : 'Command'
 }
 
+// After the name: .exe or .cmd, the end of a quoted path, then options such as "--no-cache" or "--prefix web".
+const REST = String.raw`(?:\.exe|\.cmd)?["']?\s+(?:-\S+\s+(?:[^-\s]\S*\s+)?)*?`
 const INSTALLERS = [
-  ['uv', /\buv\s+(pip\s+install|sync|add)\b/],
-  ['pip', /\bpip[\d.]*\s+(install|download)\b/],
-  ['npm', /\bnpm(\.cmd)?\s+(install|i|ci|add|update|create)\b/],
+  ['uv', new RegExp(String.raw`\buv${REST}(?:pip\s+install|sync|add)\b`)],
+  ['pip', new RegExp(String.raw`\bpip(?:\d[\d.]*)?${REST}(?:install|download)\b`)],
+  ['npm', new RegExp(String.raw`\bnpm${REST}(?:install|i|ci|add|update|create)\b`)],
 ] as const
 
 /** Only the installer's name leaves this function, never the command. */

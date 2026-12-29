@@ -4,7 +4,8 @@
   the Claude desktop app, in a local and in a cloud session, following a pip install; and the
   floating bar, though not its pill, its list of projects or `autobar`. macOS is supported by design but
   not tested.
-- npm and uv installs were followed on Linux only.
+- npm installs were also seen working on Windows. uv installs were followed on Linux only: on Windows, the
+  strip showed nothing in our test, for a reason not yet known.
 - The log location is internal to Claude Code (checked with 2.1.358). Use `--file` if a log
   is not found.
 - ffmpeg percentages use the longest input, so they are wrong for trimmed output.

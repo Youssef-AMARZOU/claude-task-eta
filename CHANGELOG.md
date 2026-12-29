@@ -2,6 +2,11 @@
 
 Versions are those of the command. The plugin's own version is in brackets.
 
+## 0.8.1 (plugin 0.5.1)
+
+- pip, npm and uv are recognized when called as `uv.exe`, by their full path, or with options first.
+- The README says that uv is not confirmed on Windows.
+
 ## 0.8.0 (plugin 0.5.0)
 
 - The plugin holds its Python code: adding the marketplace is enough, with no separate command.

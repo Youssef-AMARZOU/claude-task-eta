@@ -144,6 +144,18 @@ test('an install shows the file, its figures and the list', async ($, on) => {
   await clock.settle()
 })
 
+test('an installer called by its full path on Windows is recognized', async ($, on) => {
+  const { clock, end } = world(on, { background: false, held: true, lines: [{ ...NOTHING, busy: false }] })
+  const command = '& "C:\\Tools\\uv.exe" --no-cache pip install torch'
+  const ran = $.tool.call({ tool: 'PowerShell', command, description: 'Install torch' } as any)
+  await clock.advance(8000)
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await text(ui)).toContain('Install torch')
+  end()
+  await ran
+  await ui.unmount()
+})
+
 test('a command without a description never shows its arguments', async ($, on) => {
   const { clock, end } = world(on, { background: false, held: true, lines: [{ ...NOTHING, busy: false }] })
   const ran = $.tool.call({ tool: 'Bash', command: '/usr/bin/npm ci --token=SECRET' } as any)

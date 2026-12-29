@@ -14,7 +14,7 @@ app, for local and cloud sessions, and in the terminal.
 | :--- | :--- | :--- |
 | pip | Yes, for the current file | Yes |
 | npm | Yes, in packages | No |
-| uv | Yes, in finished files | No |
+| uv (Linux only for now) | Yes, in finished files | No |
 | aria2c, curl, wget, ffmpeg, tqdm | Yes | Yes |
 | Anything else | Nothing is shown, unless Claude announces steps | |
 
@@ -70,7 +70,8 @@ More: [cloud sessions, the separate command, trying it without installing](docs/
 - pip's time left is for the file being downloaded, not the whole install: pip does not say what
   comes next.
 - If the output is hidden (`-q`, `| tail`), only the size received and the speed are known.
-- Tested on Linux, and seen working on Windows. macOS is not tested.
+- pip and npm were seen working on Windows and Linux. uv works on Linux, but showed nothing in our test on
+  Windows: the install runs normally, without the strip. macOS is not supported yet.
 
 [All limits](docs/limits.md), [How it works](docs/how-it-works.md), [Changelog](CHANGELOG.md) ·
 [Contributing](CONTRIBUTING.md)

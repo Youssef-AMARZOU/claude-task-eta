@@ -14,8 +14,10 @@ from typing import Dict, List, Optional
 from .parsers import Progress, clean, size
 
 TOOLS = ("pip", "npm", "uv")
-_COMMAND = re.compile(r"\b(?:(uv)\s+(?:pip\s+install|sync|add)|(pip)[\d.]*\s+(?:install|download)|"
-                      r"(npm)(?:\.cmd)?\s+(?:install|i|ci|add|update)|(npm) create)\b")
+# After the name: .exe or .cmd, the end of a quoted path, then options such as "--no-cache" or "--prefix web".
+_REST = r"(?:\.exe|\.cmd)?[\"']?\s+(?:-\S+\s+(?:[^-\s]\S*\s+)?)*?"
+_COMMAND = re.compile(rf"\b(?:(uv){_REST}(?:pip\s+install|sync|add)|(pip)(?:\d[\d.]*)?{_REST}(?:install|download)|"
+                      rf"(npm){_REST}(?:install|i|ci|add|update|create))\b")
 _FOUND = re.compile(r"^\s*(?:Collecting|Requirement already satisfied:) ([A-Za-z0-9._-]+)")
 _PIP_FILE = re.compile(r"^\s*(Downloading|Using cached) (\S+) \(([\d.]+ ?[kMG]?B)\)$")
 _PIP_END = re.compile(r"^\s*[━╸╺]+\s*([\d.]+)/([\d.]+) [kMG]?B")

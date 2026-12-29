@@ -114,3 +114,23 @@ def test_the_bar_names_the_phase(make_log, tmp_path):
     ("npm run build", ""), ("uv pip install x", "uv"), ("uv sync", "uv"), ("pipx list", ""), ("echo hi", "")])
 def test_tool_of(command, tool):
     assert installs.tool_of(command) == tool
+
+
+FORMS = {
+    "uv pip install torch": "uv", "uv.exe pip install torch": "uv", "uv --no-cache pip install torch": "uv",
+    '& "C:\\Users\\me\\.local\\bin\\uv.exe" pip install torch': "uv", "python -m uv pip install torch": "uv",
+    "uv --directory web sync": "uv", "Set-Location x; uv add torch": "uv",
+    "pip3.14 install x": "pip", "v\\Scripts\\pip.exe install x": "pip", "py -m pip --no-cache-dir install x": "pip",
+    "npm.cmd ci": "npm", "npm --prefix web install": "npm", "npm create vite": "npm",
+    "uv --version": "", "uv venv": "", "pip list": "", "npm run install-things": "", "npm test": "", "git add uv": "",
+}
+
+
+@pytest.mark.parametrize("command", FORMS)
+def test_how_an_installer_is_called(command):
+    assert installs.tool_of(command) == FORMS[command]
+
+
+def test_a_long_command_is_read_at_once():
+    began = time.perf_counter()
+    assert installs.tool_of("uv " + "-a b " * 20000) == "" and time.perf_counter() - began < 1
